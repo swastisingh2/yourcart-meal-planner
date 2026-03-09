@@ -1,5 +1,6 @@
 import Navbar from "@/components/layout/Navbar";
 import { Link } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
 import { recipes } from "@/data/mockData";
 import RecipeCard from "@/components/recipes/RecipeCard";
 import { ArrowRight, Heart, Bookmark, ShoppingCart, ChefHat, Leaf, CalendarDays } from "lucide-react";
@@ -21,8 +22,10 @@ const imageMap: Record<string, string> = {
 };
 
 const Dashboard = () => {
+  const { user } = useAuth();
   const likedRecipes = recipes.filter((r) => r.liked);
   const savedRecipes = recipes.filter((r) => r.saved);
+  const displayName = user?.firstName ?? "there";
 
   return (
     <div className="min-h-screen bg-background">
@@ -30,7 +33,7 @@ const Dashboard = () => {
       <div className="container mx-auto px-4 lg:px-8 py-8">
         {/* Welcome */}
         <div className="mb-10">
-          <h1 className="text-3xl md:text-4xl mb-2">Welcome back, Sarah 👋</h1>
+          <h1 className="text-3xl md:text-4xl mb-2">Welcome back, {displayName} 👋</h1>
           <p className="text-muted-foreground">Here's your personalized meal planning hub.</p>
         </div>
 

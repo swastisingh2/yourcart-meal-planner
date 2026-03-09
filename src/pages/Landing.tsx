@@ -29,7 +29,7 @@ const Landing = () => {
               </p>
               <div className="flex flex-wrap gap-3">
                 <Link
-                  to="/dashboard"
+                  to="/sign-up"
                   className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary text-primary-foreground font-medium hover:opacity-90 transition-opacity"
                 >
                   Start Planning <ArrowRight className="w-4 h-4" />
@@ -174,7 +174,7 @@ const Landing = () => {
               Choose what you want to cook. Let YourCart handle the rest.
             </p>
             <Link
-              to="/dashboard"
+              to="/sign-up"
               className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl bg-card text-foreground font-semibold hover:opacity-90 transition-opacity"
             >
               Get Started Free <ArrowRight className="w-4 h-4" />
