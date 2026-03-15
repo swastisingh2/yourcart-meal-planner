@@ -1,7 +1,7 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ShoppingCart, Menu, X, LogOut, User } from "lucide-react";
 import { useState } from "react";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth } from "@/context/AuthContext";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -72,7 +72,7 @@ const Navbar = () => {
                   <Button variant="ghost" size="icon" className="rounded-full">
                     <Avatar className="h-9 w-9">
                       <AvatarFallback className="bg-primary/10 text-primary text-sm">
-                        {user.firstName.charAt(0)}
+                        {user.name.charAt(0)}
                       </AvatarFallback>
                     </Avatar>
                   </Button>
@@ -105,13 +105,13 @@ const Navbar = () => {
                 Preferences
               </Link>
               <Link
-                to="/sign-in"
+                to="/login"
                 className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
               >
                 Sign in
               </Link>
               <Link
-                to="/sign-up"
+                to="/register"
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 transition-opacity"
               >
                 Get Started
@@ -161,14 +161,14 @@ const Navbar = () => {
           ) : (
             <>
               <Link
-                to="/sign-in"
+                to="/login"
                 onClick={() => setMobileOpen(false)}
                 className="block px-3 py-2 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground"
               >
                 Sign in
               </Link>
               <Link
-                to="/sign-up"
+                to="/register"
                 onClick={() => setMobileOpen(false)}
                 className="block px-3 py-2 rounded-lg text-sm font-medium bg-primary text-primary-foreground"
               >
