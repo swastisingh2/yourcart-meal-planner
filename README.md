@@ -1,73 +1,37 @@
-# Welcome to your Lovable project
+# YourCart Meal Planner — Monorepo
 
-## Project info
+Production-ready monorepo with a React frontend and Node/Express backend and secure authentication.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+## Structure
 
-## How can I edit this code?
-
-There are several ways of editing your application.
-
-**Use Lovable**
-
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+```
+yourcart-meal-planner/
+├── frontend/          # React + Vite + TypeScript + Tailwind
+├── backend/           # Node + Express + PostgreSQL + Prisma + JWT auth
+├── package.json       # Root scripts (concurrently)
+└── README.md
 ```
 
-**Edit a file directly in GitHub**
+## Quick start
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+1. **Backend**
+   - Copy `backend/.env.example` to `backend/.env`
+   - Set `DATABASE_URL` (PostgreSQL) and `JWT_SECRET`
+   - Optional: set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` for Google OAuth
+   - From repo root or `backend/`:
+     - `npm run db:migrate --prefix backend` (or `cd backend && npx prisma migrate deploy`) to create tables
+     - Backend runs on port **5001**
 
-**Use GitHub Codespaces**
+2. **Frontend**
+   - From `frontend/`: `npm install` and `npm run dev` (runs on port **5173**)
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+3. **Run both**
+   - From repo root: `npm run dev` (starts frontend on 5173 and backend on 5001)
 
-## What technologies are used for this project?
+## Auth
 
-This project is built with:
+- **Access token**: JWT, 15 min, sent in JSON (frontend stores in memory and sends via `Authorization` header).
+- **Refresh token**: Stored in DB, ~7 days, sent in HTTP-only cookie (`/api/auth` path).
+- **Routes**: `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `POST /api/auth/refresh`, `GET /api/auth/me`, `GET /api/auth/google`, `GET /api/auth/google/callback`.
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+Frontend: `/login`, `/register`, protected routes redirect to `/login` when unauthenticated. “Continue with Google” on login page redirects to backend Google OAuth.

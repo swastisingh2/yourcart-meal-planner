@@ -1,6 +1,6 @@
 import Navbar from "@/components/layout/Navbar";
 import { Link } from "react-router-dom";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth } from "@/context/AuthContext";
 import { recipes } from "@/data/mockData";
 import RecipeCard from "@/components/recipes/RecipeCard";
 import { ArrowRight, Heart, Bookmark, ShoppingCart, ChefHat, Leaf, CalendarDays } from "lucide-react";

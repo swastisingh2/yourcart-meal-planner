@@ -5,14 +5,16 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth } from "@/context/AuthContext";
 import { ShoppingCart } from "lucide-react";
 
 const SignUp = () => {
-  const [firstName, setFirstName] = useState("");
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const { user, signUp } = useAuth();
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const { user, register } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -21,10 +23,21 @@ const SignUp = () => {
 
   if (user) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    signUp(email, password, firstName);
-    navigate("/dashboard", { replace: true });
+    setError("");
+    setLoading(true);
+    try {
+      await register(name, email, password);
+      navigate("/dashboard", { replace: true });
+    } catch (err: unknown) {
+      const msg = err && typeof err === "object" && "response" in err
+        ? (err as { response?: { data?: { error?: string } } }).response?.data?.error
+        : "Sign up failed";
+      setError(msg ?? "Sign up failed");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -47,14 +60,20 @@ const SignUp = () => {
             </CardHeader>
             <form onSubmit={handleSubmit}>
               <CardContent className="space-y-4">
+                {error && (
+                  <p className="text-sm text-destructive text-center" role="alert">
+                    {error}
+                  </p>
+                )}
                 <div className="space-y-2">
-                  <Label htmlFor="signup-name">First name</Label>
+                  <Label htmlFor="signup-name">Name</Label>
                   <Input
                     id="signup-name"
                     type="text"
                     placeholder="Sarah"
-                    value={firstName}
-                    onChange={(e) => setFirstName(e.target.value)}
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    required
                     className="rounded-lg"
                   />
                 </div>
@@ -79,17 +98,18 @@ const SignUp = () => {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
+                    minLength={6}
                     className="rounded-lg"
                   />
                 </div>
               </CardContent>
               <CardFooter className="flex flex-col gap-4">
-                <Button type="submit" className="w-full rounded-xl" size="lg">
-                  Sign up
+                <Button type="submit" className="w-full rounded-xl" size="lg" disabled={loading}>
+                  {loading ? "Creating account…" : "Sign up"}
                 </Button>
                 <p className="text-sm text-muted-foreground text-center">
                   Already have an account?{" "}
-                  <Link to="/sign-in" className="text-primary font-medium hover:underline">
+                  <Link to="/login" className="text-primary font-medium hover:underline">
                     Sign in
                   </Link>
                 </p>
