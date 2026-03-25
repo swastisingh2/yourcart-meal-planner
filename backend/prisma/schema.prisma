@@ -1,6 +1,3 @@
-// Prisma schema for YourCart backend
-// PostgreSQL database with User and RefreshToken models
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -10,22 +7,49 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+model Recipe {
+  id           String   @id @default(cuid())
+  title        String   @unique
+  imageUrl     String?
+  cuisine      String?
+  prepTimeMins Int?
+  servings     Int?
+  calories     Int?
+  tags         String[]
+  ingredients  String[]
+  instructions String[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
 model User {
-  id           String         @id @default(cuid())
-  name         String
-  email        String         @unique
-  password     String?        // null for Google OAuth users
-  googleId     String?        @unique
-  createdAt    DateTime       @default(now())
-  updatedAt    DateTime       @updatedAt
+  id            String         @id @default(cuid())
+  name          String
+  email         String         @unique
+  password      String?
+  googleId      String?        @unique
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
   refreshTokens RefreshToken[]
+  pantryItems   PantryItem[]
+}
+
+model PantryItem {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  quantity  String?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
 }
 
 model RefreshToken {
   id        String   @id @default(cuid())
   token     String   @unique
   userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   expiresAt DateTime
   createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
