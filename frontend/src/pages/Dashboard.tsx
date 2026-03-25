@@ -3,7 +3,9 @@ import { Link } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { recipes } from "@/data/mockData";
 import RecipeCard from "@/components/recipes/RecipeCard";
+import { recipeApi, type RecipeDto } from "@/services/api";
 import { ArrowRight, Heart, Bookmark, ShoppingCart, ChefHat, Leaf, CalendarDays } from "lucide-react";
+import { useEffect, useState } from "react";
 
 import recipePasta from "@/assets/recipe-pasta.jpg";
 import recipeBowl from "@/assets/recipe-bowl.jpg";
@@ -21,11 +23,36 @@ const imageMap: Record<string, string> = {
   "/src/assets/recipe-pancakes.jpg": recipePancakes,
 };
 
+function dtoToCard(r: RecipeDto) {
+  const cuisine = r.cuisine?.trim() || "—";
+  const tags = r.tags?.length ? r.tags : ["Recipe"];
+  const prepTime = r.prepTimeMins != null ? `${r.prepTimeMins} min` : "—";
+  const image = r.imageUrl?.trim() || "/placeholder.svg";
+  return {
+    id: r.id,
+    title: r.title,
+    image,
+    prepTime,
+    cuisine,
+    tags,
+    liked: false as boolean | undefined,
+    saved: false as boolean | undefined,
+  };
+}
+
 const Dashboard = () => {
   const { user } = useAuth();
   const likedRecipes = recipes.filter((r) => r.liked);
   const savedRecipes = recipes.filter((r) => r.saved);
-  const displayName = user?.firstName ?? "there";
+  const [recommended, setRecommended] = useState<ReturnType<typeof dtoToCard>[]>([]);
+  const displayName = user?.name?.split(" ")[0] ?? "there";
+
+  useEffect(() => {
+    recipeApi
+      .list()
+      .then(({ data }) => setRecommended(data.recipes.slice(0, 6).map(dtoToCard)))
+      .catch(() => setRecommended([]));
+  }, []);
 
   return (
     <div className="min-h-screen bg-background">
@@ -98,15 +125,20 @@ const Dashboard = () => {
           </div>
         </div>
 
-        {/* Recommended */}
+        {/* Recommended (from API / database when available) */}
         <div className="mb-10">
           <div className="flex items-center justify-between mb-4">
             <h2 className="font-serif text-xl">Recommended for you</h2>
+            <Link to="/recipes" className="text-sm text-primary font-medium hover:underline">
+              Browse all
+            </Link>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {recipes.slice(3, 6).map((r) => (
-              <RecipeCard key={r.id} {...r} image={imageMap[r.image] || r.image} />
-            ))}
+            {recommended.length > 0 ? (
+              recommended.map((r) => <RecipeCard key={r.id} {...r} image={imageMap[r.image] || r.image} />)
+            ) : (
+              recipes.slice(3, 6).map((r) => <RecipeCard key={r.id} {...r} image={imageMap[r.image] || r.image} />)
+            )}
           </div>
         </div>
 

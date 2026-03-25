@@ -23,7 +23,54 @@ export function setAccessToken(token: string | null): void {
   }
 }
 
-/** Auth API */
+/** Recipe DTO from backend (Prisma) */
+export type RecipeDto = {
+  id: string;
+  title: string;
+  imageUrl: string | null;
+  cuisine: string | null;
+  prepTimeMins: number | null;
+  servings: number | null;
+  calories: number | null;
+  tags: string[];
+  ingredients: string[];
+  instructions: string[];
+};
+
+export const recipeApi = {
+  list: () => api.get<{ recipes: RecipeDto[] }>("/recipes"),
+  get: (id: string) => api.get<{ recipe: RecipeDto }>(`/recipes/${id}`),
+};
+
+export type PantryItemDto = {
+  id: string;
+  userId: string;
+  name: string;
+  quantity: string | null;
+  createdAt: string;
+};
+
+export type PantryCheckResponse = {
+  available: string[];
+  missing: string[];
+  toBuy: string[];
+  totalIngredients: number;
+  pantryMatches: number;
+  message?: string;
+};
+
+export const pantryApi = {
+  add: (body: { name: string; quantity?: string }) =>
+    api.post<{ item: PantryItemDto }>("/pantry/add", body),
+  list: () => api.get<{ items: PantryItemDto[] }>("/pantry"),
+  remove: (id: string) => api.delete(`/pantry/${id}`),
+};
+
+export const recipeCheckApi = {
+  checkPantry: (recipeId: string) =>
+    api.post<PantryCheckResponse>("/recipes/check-pantry", { recipeId }),
+};
+
 export const authApi = {
   register: (data: { name: string; email: string; password: string }) =>
     api.post<{ user: { id: string; name: string; email: string }; accessToken: string; expiresIn: number }>(
